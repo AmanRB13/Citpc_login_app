@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,129 +14,104 @@ class MyHttpOverrides extends HttpOverrides {
   }
 }
 
-class Authpage extends StatefulWidget {
-  const Authpage({super.key});
+class LoginPage extends StatefulWidget {
+  const LoginPage({super.key});
 
   @override
-  State<Authpage> createState() => _AuthpageState();
+  State<LoginPage> createState() => _LoginPageState();
 }
 
-class _AuthpageState extends State<Authpage> {
-  final _formKey = GlobalKey<FormState>();
-  final TextEditingController _usernameController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-
+class _LoginPageState extends State<LoginPage> {
   bool isPasswordVisible = false;
   bool isLoading = false;
+  final TextEditingController _usernameController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
   String loginStatus = '';
+  Color statusColor = Colors.transparent;
+  final _formKey = GlobalKey<FormFieldState>();
 
   @override
   void initState() {
     super.initState();
-    _loadSavedCredentials();
+    loadCredentials();
   }
 
-  Future<void> _loadSavedCredentials() async {
+  Future<void> saveCredentials(String username, String password) async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _usernameController.text = prefs.getString('username') ?? '';
-      _passwordController.text = prefs.getString('password') ?? '';
-    });
+    await prefs.setString('username', username);
+    await prefs.setString('password', password);
   }
 
-  Future<void> connectToWifi() async {
-    final username = _usernameController.text.trim();
-    final password = _passwordController.text.trim();
+  Future<void> loadCredentials() async {
+    final prefs = await SharedPreferences.getInstance();
+    _usernameController.text = prefs.getString('username') ?? '';
+    _passwordController.text = prefs.getString('password') ?? '';
+  }
 
-    if (username.isEmpty || password.isEmpty) return;
+  Future<void> loginUser() async {
+    final username = _usernameController.text.trim();
+    final password = _passwordController.text;
+    final url = Uri.parse('https://10.100.1.1:8090/httpclient.html');
+
+    if (username.isEmpty || password.isEmpty) {
+      setState(() {
+        loginStatus = "Please enter both username and password.";
+        statusColor = Colors.redAccent;
+      });
+      return;
+    }
 
     setState(() {
-      isLoading = true;
       loginStatus = "Logging in ....";
+      statusColor = Colors.yellowAccent;
     });
 
     try {
       final response = await http
           .post(
-            Uri.parse('https://10.100.1.1:8090/httpclient.html'),
-            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-            body: {'username': username, 'password': password},
+            url,
+            headers: {"Content-Type": "application/x-www-form-urlencoded"},
+            body: {
+              'mode': '191',
+              'username': username,
+              'password': password,
+              'a': DateTime.now().millisecondsSinceEpoch.toString(),
+              'producttype': '0',
+            },
           )
           .timeout(const Duration(seconds: 8));
 
       if (response.statusCode == 200) {
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('username', username);
-        await prefs.setString('password', password);
-
+        await saveCredentials(username, password);
         setState(() {
-          loginStatus = "Connected successfully";
+          loginStatus = "Login Successful!";
+          statusColor = Colors.greenAccent;
         });
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('WiFi Connected Successfully')),
-        );
       } else {
         setState(() {
-          loginStatus = "Login failed";
+          loginStatus = "Login failed. Check credentials or connection.";
+          statusColor = Colors.redAccent;
         });
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Login failed (${response.statusCode})')),
-        );
       }
     } on TimeoutException {
       setState(() {
-        loginStatus = "Connection timed out";
+        loginStatus = "Request timed out. Check your network.";
+        statusColor = Colors.redAccent;
       });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Reqest timed out.Check your network',
-            style: TextStyle(color: Colors.red),
-          ),
-        ),
-      );
     } catch (e) {
       setState(() {
-        loginStatus = "Connection error";
-      });
-
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error: $e')));
-    } finally {
-      setState(() {
-        isLoading = false;
+        loginStatus = "Error: $e";
+        statusColor = Colors.redAccent;
       });
     }
   }
 
-  /// =====================
-  /// LOGOUT (CLEAR SAVED DATA)
-  /// =====================
-  Future<void> logout() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.clear();
-
-    _usernameController.clear();
-    _passwordController.clear();
-
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Logged out successfully')));
-  }
-
-  /// =====================
-  /// UI
-  /// =====================
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.blueGrey.shade100,
       appBar: AppBar(
-        title: const Text('CITPC Connector'),
+        title: const Text('Login to CITPC Internet'),
         centerTitle: true,
         backgroundColor: Colors.blueGrey,
       ),
@@ -154,8 +129,8 @@ class _AuthpageState extends State<Authpage> {
                   children: const [
                     CircleAvatar(
                       radius: 30,
-                      backgroundImage: NetworkImage(
-                        'https://wallpapers.com/images/hd/aesthetic-laptop-drawing-kzs2xmyje63oewbt.jpg',
+                      backgroundImage: AssetImage(
+                        'lib/Images/aesthetic-laptop-drawing-kzs2xmyje63oewbt.jpg',
                       ),
                     ),
                     SizedBox(width: 10),
@@ -212,163 +187,146 @@ class _AuthpageState extends State<Authpage> {
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
-        child: Card(
-          elevation: 8,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                children: [
-                  const Text(
-                    'Login',
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.blueGrey,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  /// USERNAME
-                  TextFormField(
-                    controller: _usernameController,
-                    decoration: InputDecoration(
-                      hintText: 'eg:080bct013',
-                      labelText: 'Username',
-                      prefixIcon: const Icon(Icons.person),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    validator:
-                        (value) => value!.isEmpty ? 'Enter username' : null,
-                  ),
-                  const SizedBox(height: 16),
-
-                  /// PASSWORD
-                  TextFormField(
-                    controller: _passwordController,
-
-                    obscureText: !isPasswordVisible,
-                    decoration: InputDecoration(
-                      hintText: 'eg:xxxx-xxxx',
-                      labelText: 'Password',
-                      prefixIcon: const Icon(Icons.lock),
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          isPasswordVisible
-                              ? Icons.visibility
-                              : Icons.visibility_off,
+        child: Column(
+          children: [
+            Card(
+              elevation: 8,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        onPressed: () {
-                          setState(() {
-                            isPasswordVisible = !isPasswordVisible;
-                          });
-                        },
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    validator:
-                        (value) => value!.isEmpty ? 'Enter password' : null,
-                  ),
-                  const SizedBox(height: 24),
-
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blueGrey,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                        child: Text(
+                          'Make sure you are connected to a CITPC Network',
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.blueGrey,
+                          ),
                         ),
                       ),
-                      onPressed:
-                          isLoading
-                              ? null
-                              : () async {
-                                if (_formKey.currentState!.validate()) {
-                                  await connectToWifi(); // ✅ wait for login
+                      const SizedBox(height: 24),
 
-                                  final prefs =
-                                      await SharedPreferences.getInstance();
-                                  await prefs.setString(
-                                    'username',
-                                    _usernameController.text,
-                                  );
-                                  await prefs.setString(
-                                    'password',
-                                    _passwordController.text,
-                                  );
-
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Credentials saved'),
-                                    ),
-                                  );
-                                }
-                              },
-                      child: const Text(
-                        'CONNECT',
-                        style: TextStyle(fontSize: 18),
+                      TextFormField(
+                        controller: _usernameController,
+                        decoration: InputDecoration(
+                          hintText: 'eg:080bct013',
+                          labelText: 'Username',
+                          prefixIcon: const Icon(Icons.person),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        validator:
+                            (value) => value!.isEmpty ? 'Enter username' : null,
                       ),
-                    ),
-                  ),
+                      const SizedBox(height: 16),
 
-                  const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _passwordController,
 
-                  /// LOGIN STATUS
-                  Text(
-                    loginStatus,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.blueGrey,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
+                        obscureText: !isPasswordVisible,
+                        decoration: InputDecoration(
+                          hintText: 'eg:xxxx-xxxx',
+                          labelText: 'Password',
+                          prefixIcon: const Icon(Icons.lock),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              isPasswordVisible
+                                  ? Icons.visibility
+                                  : Icons.visibility_off,
+                            ),
+                            onPressed: () {
+                              setState(() {
+                                isPasswordVisible = !isPasswordVisible;
+                              });
+                            },
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        validator:
+                            (value) => value!.isEmpty ? 'Enter password' : null,
+                      ),
+                      const SizedBox(height: 24),
 
-                  const SizedBox(height: 12),
-
-                  /// LOGOUT BUTTON
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.redAccent,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.blueGrey,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          onPressed: loginUser,
+                          child: const Text(
+                            'CONNECT',
+                            style: TextStyle(fontSize: 18),
+                          ),
                         ),
                       ),
-                      onPressed: logout,
-                      child: const Text(
-                        'LOG OUT',
-                        style: TextStyle(fontSize: 18),
-                      ),
-                    ),
-                  ),
 
-                  const SizedBox(height: 40),
-                  const Text(
-                    'Developed by © Aman Ranabhat',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontStyle: FontStyle.italic,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.blueGrey,
-                    ),
+                      const SizedBox(height: 12),
+
+                      Text(
+                        loginStatus,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.blueGrey,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.redAccent,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          onPressed: () async {
+                            _usernameController.clear();
+                            _passwordController.clear();
+                          },
+                          child: const Text(
+                            'LOG OUT',
+                            style: TextStyle(fontSize: 18),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
-          ),
+            const SizedBox(height: 150),
+            const Text(
+              'Developed by © Aman Ranabhat',
+              style: TextStyle(
+                fontSize: 20,
+                fontStyle: FontStyle.italic,
+                fontWeight: FontWeight.bold,
+                color: Colors.blueGrey,
+              ),
+            ),
+          ],
         ),
       ),
     );

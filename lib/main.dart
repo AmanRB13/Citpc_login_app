@@ -14,8 +14,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: "CITPC INTERNET",
-      theme: ThemeData(brightness: Brightness.light),
-      home: const Authpage(),
+      theme: ThemeData(brightness: Brightness.dark),
+      home: const LoginPage(),
       debugShowCheckedModeBanner: false,
     );
   }
