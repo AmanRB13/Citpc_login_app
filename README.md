@@ -1,14 +1,14 @@
 # CITPC WiFi Login App 🚀
 
 A mobile application that simplifies logging in to the **CITPC (Center for Information Technology, Pulchowk Campus)** WiFi network.  
-The app automates the usual web-based authentication by sending the required login request directly from the application.
+The app automates the usual web-based login process by sending the authentication request directly from your mobile device.
 
 ---
 
 ## 📱 Overview
 
-Logging in to the CITPC WiFi through a browser can be repetitive and time-consuming.  
-This app provides a faster and more convenient way to authenticate using a dedicated mobile interface.
+Connecting to the CITPC WiFi through a browser repeatedly can be tedious.  
+This app offers a streamlined way to authenticate and connect using a dedicated mobile interface.
 
 ---
 
@@ -16,16 +16,16 @@ This app provides a faster and more convenient way to authenticate using a dedic
 
 - 🌐 Automatically logs in to the CITPC WiFi network  
 - 🔐 Secure handling of user credentials during authentication  
-- 🧠 Option to remember user input for quicker logins  
-- 💡 Simple, clean, and easy-to-use interface  
+- 🧠  Remember login input for quicker access  
+- 💡 Simple and user-friendly interface  
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Flutter** – cross-platform UI development  
+- **Flutter** – for UI and multi-platform support  
 - **Dart** – application logic  
-- **HTTP Package** – handling network requests and authentication  
+- **HTTP Package** – to manage network requests  
 
 ---
 
@@ -33,16 +33,20 @@ This app provides a faster and more convenient way to authenticate using a dedic
 
 You can download the latest Android APK from the link below:
 
-👉 **[Download CITPC WiFi Login App (APK)](app-release.apk)**
+👉 [Download APK](https://github.com/AmanRB13/Citpc_login_app/releases/tag/untagged-303103f02f0c6e2dd81b)
 
 
 
+---
 
 ## ⚙️ How It Works
 
-1. The user enters their CITPC WiFi credentials.
-2. The app sends an HTTP request similar to the official login portal.
-3. On successful authentication, the device gets connected to the network.
+1. The user enters their CITPC WiFi credentials into the app.
+2. The app sends an HTTP request that replicates the official login process.
+3. Upon successful authentication, the device connects to the network.
+
+---
+
 
 ---
 
