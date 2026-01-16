@@ -1,16 +1,49 @@
-# citpc_auth
+# CITPC WiFi Login App 🚀
 
-A new Flutter project.
+A mobile application that simplifies logging in to the **CITPC (Center for Information Technology, Pulchowk Campus)** WiFi network.  
+The app automates the usual web-based authentication by sending the required login request directly from the application.
 
-## Getting Started
+---
 
-This project is a starting point for a Flutter application.
+## 📱 Overview
 
-A few resources to get you started if this is your first Flutter project:
+Logging in to the CITPC WiFi through a browser can be repetitive and time-consuming.  
+This app provides a faster and more convenient way to authenticate using a dedicated mobile interface.
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+---
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## ✨ Key Features
+
+- 🌐 Automatically logs in to the CITPC WiFi network  
+- 🔐 Secure handling of user credentials during authentication  
+- 🧠 Option to remember user input for quicker logins  
+- 💡 Simple, clean, and easy-to-use interface  
+
+---
+
+## 🛠️ Tech Stack
+
+- **Flutter** – cross-platform UI development  
+- **Dart** – application logic  
+- **HTTP Package** – handling network requests and authentication  
+
+---
+
+## ⬇️ Download APK
+
+You can download the latest Android APK from the link below:
+
+👉 **[Download CITPC WiFi Login App (APK)](app-release.apk)**
+
+
+
+
+## ⚙️ How It Works
+
+1. The user enters their CITPC WiFi credentials.
+2. The app sends an HTTP request similar to the official login portal.
+3. On successful authentication, the device gets connected to the network.
+
+---
+
+
