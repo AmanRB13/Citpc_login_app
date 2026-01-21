@@ -29,15 +29,10 @@ This app offers a streamlined way to authenticate and connect using a dedicated 
 
 ---
 
-## ⬇️ Download APK
-
-You can download the latest Android APK from the link below:
-
-👉 [Download APK](https://github.com/AmanRB13/Citpc_login_app/releases/tag/untagged-303103f02f0c6e2dd81b)
 
 
 
----
+
 
 ## ⚙️ How It Works
 
